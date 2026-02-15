@@ -1,0 +1,601 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: Micro-service de gestion de catalogue
+  description: gerer les produits( ajouter, modifier, supprimer, lister)
+servers:
+  - url: http://localhost:8081/sn/uasz/v1/product-spi
+
+security:
+  - BasicAuth: []
+
+paths:
+  /image:
+    post:
+      tags:
+        - Image
+      summary: Ajouter un nouveaux image
+      operationId: addImageToProduct
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Carousel"
+        description: Objet d'image créé
+        required: true
+      responses:
+        "200":
+          description: Réponse sous forme de chaîne confirmant le succès de la création d.image
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Image créé avec succès.
+        "405":
+          description: Entrée invalide
+  /productArchive:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer toutes les produits By Archive
+      description: Renvoie un tableau d'objets JSON qui décrivent les produits dans la base de données
+      operationId: getAllProductByArchive
+      responses:
+        "200":
+          description: indique le retour réussi d'un tableau d'objets JSON qui décrivent les produits dans la base de données
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produit"
+  /produits:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer toutes les produits
+      description: Renvoie un tableau d'objets JSON qui décrivent les produits dans la base de données
+      operationId: getAllProducts
+      responses:
+        "200":
+          description: indique le retour réussi d'un tableau d'objets JSON qui décrivent les produits dans la base de données
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produit"
+  /produit:
+    post:
+      tags:
+        - produit
+      summary: Ajouter un produit a la base de donnee
+      description: Ajoute un produit à la table 'produits' de la base de données
+      operationId: createProduct
+      responses:
+        "200":
+          description: Réponse sous forme de chaîne confirmant le succès de la création du produit
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Produit créé avec succès.
+        "409":
+          description: L'image_url du produit est déjà utilisée et viole donc la contrainte unique
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: la création du produit a échoué car l'URL de l'image est déjà utilisée.
+      requestBody:
+        $ref: "#/components/requestBodies/Produit"
+    put:
+      tags:
+        - produit
+      summary: Mettre à jour les détails d'un produit spécifique
+      description: Met à jour les détails pour un produit dont l'id est 'produitId'
+      operationId: updateProdut
+      requestBody:
+        content:
+          application/json; charset=utf-8:
+            schema:
+              $ref: "#/components/schemas/Produit"
+        description: Mise à jour réussie de l'objet produit
+        required: true
+      responses:
+        "200":
+          description: Confirmation de chaîne que les détails du produit ont été mis à jour avec succès
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Produit avec l'identifiant {produitId} mis à jour avec succès
+        "404":
+          description: Produit avec l'ID spécifié introuvable dans la base de données
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Le produit n'existe pas dans la base de données.
+  /produit/{productNom}:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer des informations relatives à un produit particulier
+      description: Renvoie un objet JSON qui décrit le produit spécifié par 'productNom'
+      operationId: getProductByNom
+      parameters:
+        - name: productNom
+          in: path
+          description: nom du produit à retourner
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Indique le retour réussi d'un objet JSON qui décrit le produit spécifié par 'productNom'
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produit"
+        "404":
+          description: Aucun produit avec productNom spécifié n'a été trouvé dans la base de données.
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucun produit avec productNom spécifié n'a été trouvé dans la base de données.
+  /produit/{productIdAndArchive}:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer des informations relatives à un produit particulier
+      description: Renvoie un objet JSON qui décrit le produit spécifié par 'produitId'
+      operationId: getProductByIdAndArchive
+      parameters:
+        - name: productIdAndArchive
+          in: path
+          description: Identifiant du produit à retourner
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Indique le retour réussi d'un objet JSON qui décrit le produit spécifié par 'produitId'
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: "#/components/schemas/Produit"
+        "404":
+          description: Aucun produit avec l'identifiant spécifié n'a été trouvé dans la base de données.
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucun produit avec l'identifiant spécifié n'a été trouvé dans la base de données.
+  /produit/{productId}:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer des informations relatives à un produit particulier
+      description: Renvoie un objet JSON qui décrit le produit spécifié par 'produitId'
+      operationId: getProductById
+      parameters:
+        - name: productId
+          in: path
+          description: Identifiant du produit à retourner
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Indique le retour réussi d'un objet JSON qui décrit le produit spécifié par 'produitId'
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: "#/components/schemas/Produit"
+        "404":
+          description: Aucun produit avec l'identifiant spécifié n'a été trouvé dans la base de données.
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucun produit avec l'identifiant spécifié n'a été trouvé dans la base de données.
+    delete:
+      tags:
+        - produit
+      summary: Supprimer un produit spécifique de la base de données
+      description: Supprime les détails d'un produit relatifs dont l'identifiant est 'produitId' de la table 'produit'
+      operationId: deleteProductById
+      parameters:
+        - name: productId
+          in: path
+          description: L'identifiant du produit qui doit être supprimé
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Confirmation de chaîne que les détails du produit ont été supprimés de la table 'produit'
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Produit avec l'identifiant {produitId} supprimé avec succès
+  /produits/{categorieIdAndArchive}:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer les produits d'une categorie donnee
+      description: Renvoie un tableau d'objets JSON des produits d'un categorie donnee dans la base de données
+      operationId: getAllProductsByIdCategorieAndArchive
+      parameters:
+        - name: categorieIdAndArchive
+          in: path
+          description: nom de la categorie à retourner
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: indique le retour réussi d'un tableau d'objets JSON contenant les produits d'un categorie donnee dans la base de données
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produit"
+  /produits/{categorieId}:
+    get:
+      tags:
+        - produit
+      summary: Renvoyer les produits d'une categorie donnee
+      description: Renvoie un tableau d'objets JSON des produits d'un categorie donnee dans la base de données
+      operationId: getAllProductsByIdCategorie
+      parameters:
+        - name: categorieId
+          in: path
+          description: nom de la categorie à retourner
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: indique le retour réussi d'un tableau d'objets JSON contenant les produits d'un categorie donnee dans la base de données
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produit"
+  /produits/createWithArray:
+    post:
+      tags:
+        - produit
+      summary: Crée une liste de produit avec un tableau d'entrée donné
+      operationId: createProductWithArray
+      responses:
+        default:
+          description: opération réussie
+      requestBody:
+        $ref: "#/components/requestBodies/UserArray"
+  /produits/createWithList:
+    post:
+      tags:
+        - produit
+      summary: Crée une liste de produit avec un liste d'entrée donné
+      operationId: createProductWithList
+      responses:
+        default:
+          description: opération réussie
+      requestBody:
+        $ref: "#/components/requestBodies/UserArray"
+    put:
+      tags:
+        - produit
+      summary: Mettre à jour les détails d'un liste de  produit
+      description: Met à jour les détails d'un liste de produit spécifié
+      operationId: updateProductWithList
+      responses:
+        "200":
+          description: Une chaîne qui confirme le succès de la mise à jour de la liste de produit
+        "404":
+          description: Aucun produit avec l'identifiant spécifié n'a été trouvé dans la base de données
+      requestBody:
+        $ref: "#/components/requestBodies/UserArray"
+    #delete:
+      #tags:
+        #- produit
+      #summary: Supprimer une liste de produit de la base de données
+      #description: Généré automatiquement à l'aide de Swagger Inspector
+      #operationId: deleteProductWithList
+      #requestBody:
+        #$ref: "#/components/requestBodies/UserArray"
+      #responses:
+        #"200":
+          #description: Chaîne qui signifie que les produit spécifié a été supprimé avec succès
+        #"404":
+          #description: Produit non trouvé
+  /categorieArchive:
+    get:
+      tags:
+        - categorie
+      summary: Renvoie une liste de catégories
+      description: Renvoie une liste de catégories
+      operationId: getAllCategorieByarchive
+      responses:
+        "200":
+          description: Une liste de catégories a été renvoyée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Categorie"
+        "400":
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /categories:
+    get:
+      tags:
+        - categorie
+      summary: Renvoie une liste de catégories
+      description: Renvoie une liste de catégories
+      operationId: getAllCategories
+      responses:
+        "200":
+          description: Une liste de catégories a été renvoyée avec succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Categorie"
+        "400":
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /categorie:
+    post:
+      tags:
+        - categorie
+      summary: Ajouter une nouvelle catégorie
+      operationId: createCategorie
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Categorie"
+        description: Objet de catégorie créé
+        required: true
+      responses:
+        "200":
+          description: Réponse sous forme de chaîne confirmant le succès de la création du categorie
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Categorie créé avec succès.
+        "405":
+          description: Entrée invalide
+    put:
+      tags:
+        - categorie
+      summary: Mettre à jour une catégorie existante
+      operationId: updateCategorie
+      requestBody:
+        content:
+          application/json; charset=utf-8:
+            schema:
+              $ref: "#/components/schemas/Categorie"
+      responses:
+        "400":
+          description: Identifiant fourni non valide
+        "404":
+          description: catégorie introuvable
+        "405":
+          description: Exception de validation
+  /categorie/{categorieId}:
+    get:
+      tags:
+        - categorie
+      summary: Renvoie une catégorie
+      description: Renvoie une catégorie
+      operationId: getCategorieById
+      parameters:
+        - name: categorieId
+          in: path
+          description: Identifiant de la catégorie à renvoyer
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Une liste de catégories a été renvoyée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categorie"
+        "400":
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+    delete:
+      tags:
+        - categorie
+      summary: Supprime une catégorie
+      operationId: deleteCategorieById
+      parameters:
+        - name: categorieId
+          in: path
+          description: identifiant de la catégorie à supprimer
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Supprimer la catégorie avec succès
+        "400":
+          description: Catégorie introuvable
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    Produit:
+      required:
+        - reference
+        - nom
+        - libele
+        - productCategory
+        - prixUnitaire
+        - uniteStock
+        - nbreArticleUniteStock
+        - prixUniteStock
+        #- categorie
+      type: object
+      properties:
+        id:
+          type: integer
+          description: id produit
+        nom:
+          type: string
+          description: nom du produit
+        reference:
+          type: integer
+          description: numero de reference d'un produit donne
+        libele:
+          type: string
+          description: nom du produit
+        description:
+          type: string
+          description: une description complete du produit
+        categorie:
+          $ref: "#/components/schemas/Categorie"
+        codeBarre:
+          type: string
+          description: code bare du produit
+        prixDeRevient:
+          type: number
+          description: le prix de revient du produit
+          format: int64
+        prixUnitaire:
+          type: number
+          description: le prix unitaire d'un produit donne
+          format: int64
+        uniteDetail:
+          type: string
+          description: unite de detail
+          format: int64
+        uniteStock:
+          type: string
+          description: unite stock
+          format: int64
+        nbreArticleUniteStock:
+          type: number
+          description: nombre d'article dans l'unite de stock
+          format: int64
+        prixUniteStock:
+          type: number
+          description: prix d'unite de chaque produit dans le stock
+          format: int64
+        images:
+          type: string
+          description: image produit
+        dateCreation:
+          type: string
+          description: la date de creation du produit
+        archive:
+          type: boolean
+          description: indique l'etat du produit dans le catalogue
+        carousel:
+          type: array
+          items:
+            $ref: "#/components/schemas/Carousel"
+        categories:
+          type: string
+    Categorie:
+      type: object
+      required:
+        - nom
+      properties:
+        id:
+          type: integer
+          description: identifiant du categorie
+        nom:
+          type: string
+          description: nom de la categorie
+        images:
+          type: string
+          description: image categorie
+        dateCreation:
+          type: string
+          description: la date de creation du categorie
+        archive:
+          type: boolean
+          description: indique l'etat de la catégorie dans le catalogue
+        product:
+          $ref: "#/components/schemas/Produit"
+
+    Carousel:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: identifiant du carousel
+        image:
+          type: string
+          description: nom de l'image
+        produitId:
+          type: integer
+          description: identifiant du produit
+  requestBodies:
+    Produit:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Produit"
+      description: Product object that needs to be added
+      required: true
+    UserArray:
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/Produit"
+      description: Liste des objets produit
+      required: true
